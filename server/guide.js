@@ -1,5 +1,6 @@
 // Portal data fetched on demand and cached briefly: programme guides, movie details, series seasons.
 const portal = require("./portal");
+const { allowImageHost } = require("./images");
 
 // EPG changes often but is expensive, so cache it briefly
 let epgCache = { data: null, fetchedAt: 0 };
@@ -63,6 +64,8 @@ async function withVodDetails(movie) {
       // A wide scene image, when the provider has one (the movies page's hero uses it)
       backdrop: (Array.isArray(info.backdrop_path) ? info.backdrop_path[0] : info.backdrop_path) || "",
     });
+    allowImageHost(movie.screenshot_uri);
+    allowImageHost(movie.backdrop);
   } catch (err) {
     console.warn(`⚠️ Details for movie ${movie.id} failed: ${err.message}`);
   }

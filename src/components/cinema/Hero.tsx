@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Calendar, Check, Info, Play, Plus, Star, Tag } from "lucide-react";
 import { cleanTitle, formatYear } from "@/lib/iptv-format";
 import { toggleMyList, useInMyList } from "@/lib/library";
+import { imageSrc } from "@/lib/image-src";
 import { kindOf, ratingOf, titleHref, toLibraryItem, type BrowseItem } from "./types";
 
 const SLIDE_MS = 9000;
@@ -72,13 +73,13 @@ function Slide({ item }: { item: BrowseItem }) {
       <div className="absolute inset-0">
         {backdrop ? (
           // eslint-disable-next-line @next/next/no-img-element -- provider images on arbitrary hosts
-          <img src={backdrop} alt="" onError={() => setBackdropFailed(true)} className="cine-push h-full w-full object-cover object-[center_20%]" />
+          <img src={imageSrc(backdrop)} alt="" onError={() => setBackdropFailed(true)} className="cine-push h-full w-full object-cover object-[center_20%]" />
         ) : (
           item.screenshot_uri && (
             <div
               aria-hidden
               className="cine-push absolute inset-[-10%] bg-cover bg-center opacity-70 blur-3xl saturate-150"
-              style={{ backgroundImage: `url("${item.screenshot_uri}")` }}
+              style={{ backgroundImage: `url("${imageSrc(item.screenshot_uri)}")` }}
             />
           )
         )}
@@ -87,7 +88,7 @@ function Slide({ item }: { item: BrowseItem }) {
         <div className="cine-fade absolute right-[8%] top-1/2 hidden w-[24vw] max-w-[360px] -translate-y-[55%] lg:block">
           <div className="aspect-[2/3] rotate-[2deg] overflow-hidden rounded-2xl shadow-[0_40px_80px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/15">
             {/* eslint-disable-next-line @next/next/no-img-element -- provider images on arbitrary hosts */}
-            <img src={item.screenshot_uri} alt="" className="h-full w-full object-cover" />
+            <img src={imageSrc(item.screenshot_uri)} alt="" className="h-full w-full object-cover" />
           </div>
         </div>
       )}

@@ -17,6 +17,7 @@ const { relatedChannels } = require("./related");
 const tools = require("./tools");
 const live = require("./streams");
 const { serveLogo } = require("./logos");
+const { serveImage } = require("./images");
 const { buildLeagues } = require("./leagues");
 const { fetchEpgData, getChannelEpg, withVodDetails, getSeasons } = require("./guide");
 const { APP_APK, readAppRelease } = require("./app-release");
@@ -507,6 +508,7 @@ const routes = [
   [null, "/api/leagues", leagues],
   [null, /^\/api\/channel\/(\d{1,10})\/epg$/, channelEpg],
   [null, /^\/api\/logo\/(\d{1,10})$/, ({ req, res, params }) => serveLogo(req, res, params[1])],
+  [null, "/api/img", ({ req, res, url }) => serveImage(req, res, url)],
   [null, /^\/api\/channel\/(\d{1,10})$/, channel],
   [null, "/api/epg", epg],
 

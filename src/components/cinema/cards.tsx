@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Play, Star, X } from "lucide-react";
 import { cleanTitle, formatYear } from "@/lib/iptv-format";
 import { forgetWatching, type HistoryEntry, type MediaKind } from "@/lib/library";
+import { imageSrc } from "@/lib/image-src";
 import { kindOf, ratingOf, titleHref, type BrowseItem } from "./types";
 
 /** Poster image, or the title set in poster lettering when there's none (or it fails). */
@@ -22,7 +23,7 @@ export function PosterImage({ src, title, className = "" }: { src?: string; titl
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element -- posters come from the provider's own hosts
-    <img src={src} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} className={`h-full w-full object-cover ${className}`} />
+    <img src={imageSrc(src)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} className={`h-full w-full object-cover ${className}`} />
   );
 }
 
@@ -106,7 +107,7 @@ export function ContinueCard({ entry }: { entry: HistoryEntry }) {
         <div className="relative aspect-video overflow-hidden rounded-xl bg-[var(--cine-surface)] ring-1 ring-white/5 transition duration-300 group-hover:ring-[var(--cine-gold)]/60 group-focus-visible:ring-2 group-focus-visible:ring-[var(--cine-gold)]">
           {/* The poster, blurred to fill the frame, with the sharp poster on the left */}
           {entry.poster && (
-            <div aria-hidden className="absolute inset-0 scale-125 bg-cover bg-center opacity-60 blur-xl" style={{ backgroundImage: `url("${entry.poster}")` }} />
+            <div aria-hidden className="absolute inset-0 scale-125 bg-cover bg-center opacity-60 blur-xl" style={{ backgroundImage: `url("${imageSrc(entry.poster)}")` }} />
           )}
           <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
           <div className="absolute inset-y-3 left-3 aspect-[2/3] overflow-hidden rounded-md shadow-xl ring-1 ring-white/10">

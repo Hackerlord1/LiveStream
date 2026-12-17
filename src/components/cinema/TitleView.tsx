@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { Calendar, Check, ChevronLeft, Play, Plus, Star } from "lucide-react";
 import { cleanTitle, formatRating, formatYear, isHd } from "@/lib/iptv-format";
 import { toggleMyList, useInMyList, type LibraryItem, type MediaKind } from "@/lib/library";
+import { imageSrc } from "@/lib/image-src";
 import { PosterImage } from "./cards";
 import { moviesHref } from "./types";
 
@@ -71,10 +72,10 @@ export default function TitleView({
       <div aria-hidden className="absolute inset-x-0 top-0 h-[92vh] max-h-[1000px] overflow-hidden">
         {backdrop ? (
           // eslint-disable-next-line @next/next/no-img-element -- provider images on arbitrary hosts
-          <img src={backdrop} alt="" onError={() => setBackdropFailed(true)} className="cine-push h-full w-full object-cover object-[center_20%] opacity-70" />
+          <img src={imageSrc(backdrop)} alt="" onError={() => setBackdropFailed(true)} className="cine-push h-full w-full object-cover object-[center_20%] opacity-70" />
         ) : (
           item.screenshot_uri && (
-            <div className="cine-push absolute inset-[-10%] bg-cover bg-center opacity-55 blur-3xl saturate-150" style={{ backgroundImage: `url("${item.screenshot_uri}")` }} />
+            <div className="cine-push absolute inset-[-10%] bg-cover bg-center opacity-55 blur-3xl saturate-150" style={{ backgroundImage: `url("${imageSrc(item.screenshot_uri)}")` }} />
           )
         )}
         <div className="absolute inset-0 bg-gradient-to-r from-[var(--cine-bg)] via-[var(--cine-bg)]/70 to-[var(--cine-bg)]/20" />

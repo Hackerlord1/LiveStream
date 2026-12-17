@@ -82,4 +82,4 @@ async function serveLogo(req, res, id) {
   res.end(buf);
 }
 
-module.exports = { serveLogo };
+module.exports = { serveLogo, imageType };

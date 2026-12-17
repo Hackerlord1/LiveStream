@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { Play } from "lucide-react";
 import { fetchIptv } from "@/lib/iptv-client";
 import { startWatching } from "@/lib/library";
+import { imageSrc } from "@/lib/image-src";
 import VodPlayer from "@/components/iptv/VodPlayer";
 import Nav from "@/components/cinema/Nav";
 import Footer from "@/components/cinema/Footer";
@@ -215,7 +216,7 @@ function Episodes({
                 }`}
               >
                 {poster && (
-                  <div aria-hidden className="absolute inset-0 scale-125 bg-cover bg-center opacity-35 blur-lg transition-opacity group-hover:opacity-50" style={{ backgroundImage: `url("${poster}")` }} />
+                  <div aria-hidden className="absolute inset-0 scale-125 bg-cover bg-center opacity-35 blur-lg transition-opacity group-hover:opacity-50" style={{ backgroundImage: `url("${imageSrc(poster)}")` }} />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
                 <span className="cine-display absolute right-3 top-1 text-5xl text-white/25 transition-colors group-hover:text-[var(--cine-gold)]/70">
