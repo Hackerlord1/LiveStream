@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/channels", destination: "/iptv/channels", permanent: false },
       { source: "/channels/:id", destination: "/iptv/channels", permanent: false },
+      // Movies and series now share one page
+      { source: "/iptv/vod", destination: "/iptv/movies?tab=movies", permanent: false },
+      { source: "/iptv/series", destination: "/iptv/movies?tab=shows", permanent: false },
     ];
   },
 };

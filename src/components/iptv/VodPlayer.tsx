@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Loader2, Maximize, Minimize, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "lucide-react";
 import { fetchIptv, IptvError, IPTV_API_URL } from "@/lib/iptv-client";
+import { recordProgress } from "@/lib/library";
 import { SpeedNotice } from "./ui";
 
 interface Source {
@@ -28,7 +29,9 @@ function readResume(key: string): number {
   }
 }
 
-function writeResume(key: string, seconds: number) {
+function writeResume(key: string, seconds: number, duration = 0) {
+  // Keeps Continue Watching in step (a no-op for titles not started from a title page)
+  recordProgress(key, Math.floor(seconds), Math.floor(duration || 0));
   try {
     if (seconds > 0) localStorage.setItem(resumeKey(key), String(Math.floor(seconds)));
     else localStorage.removeItem(resumeKey(key));
@@ -109,7 +112,7 @@ function DirectVideo({ source, resumeId, title }: { source: Source; resumeId: st
       if (saved > RESUME_MIN_SECONDS && saved < video.duration - 60) video.currentTime = saved;
     };
     const timer = setInterval(() => {
-      if (!video.paused) writeResume(resumeId, video.currentTime);
+      if (!video.paused) writeResume(resumeId, video.currentTime, video.duration);
     }, SAVE_EVERY_MS);
     const onEnded = () => writeResume(resumeId, 0);
     video.addEventListener("loadedmetadata", onLoaded);
@@ -216,7 +219,7 @@ function RemuxVideo({ source, resumeId, title }: { source: Source; resumeId: str
     setElapsed(current);
     if (Date.now() - lastSaved.current > SAVE_EVERY_MS) {
       lastSaved.current = Date.now();
-      writeResume(resumeId, offset + current);
+      writeResume(resumeId, offset + current, duration);
     }
   }
 

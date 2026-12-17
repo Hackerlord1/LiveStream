@@ -37,7 +37,7 @@ const SECTIONS: Section[] = [
   {
     title: "Movies",
     description: "Search by title, genre or rating.",
-    href: "/iptv/vod",
+    href: "/iptv/movies?tab=movies",
     icon: Film,
     kind: "vod",
     noun: "movies",
@@ -46,7 +46,7 @@ const SECTIONS: Section[] = [
   {
     title: "TV Series",
     description: "Every season and episode.",
-    href: "/iptv/series",
+    href: "/iptv/movies?tab=shows",
     icon: Clapperboard,
     kind: "series",
     noun: "series",

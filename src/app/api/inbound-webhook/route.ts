@@ -1,5 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { escapeHtml } from '@/lib/escape-html';
+
+/** The forwarded body as plain text: the sender's HTML is never rendered in our inbox. */
+function plainBody(email: { text?: string | null; html?: string | null }): string {
+  if (email.text?.trim()) return email.text;
+  if (email.html) {
+    return email.html
+      .replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/gi, '')
+      .replace(/<br\s*\/?>|<\/(p|div|tr|li|h[1-6])>/gi, '\n')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+  return 'No content available';
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -30,15 +46,21 @@ export async function POST(req: NextRequest) {
       return new NextResponse('Server misconfiguration', { status: 500 });
     }
 
-    const result = resend.webhooks.verify({
-      payload,
-      headers: {
-        id,
-        timestamp,
-        signature,
-      },
-      webhookSecret: process.env.RESEND_WEBHOOK_SECRET,
-    });
+    let result;
+    try {
+      result = resend.webhooks.verify({
+        payload,
+        headers: {
+          id,
+          timestamp,
+          signature,
+        },
+        webhookSecret: process.env.RESEND_WEBHOOK_SECRET,
+      });
+    } catch {
+      // Bad or forged signature: the caller's fault, not a server error
+      return new NextResponse('Invalid webhook signature', { status: 400 });
+    }
 
     if (result.type !== 'email.received') {
       return NextResponse.json(
@@ -82,17 +104,14 @@ export async function POST(req: NextRequest) {
     const { error: sendError } = await resend.emails.send({
       from: 'Forwarded <noreply@inbound.bravestream.live>',
       to: [process.env.CONTACT_TO_EMAIL || 'hemankipkoechchir@gmail.com'],
-      subject: `[Forwarded] ${email.subject || '(No subject)'}`,
+      subject: `[Forwarded] ${email.subject || '(No subject)'}`.replace(/[\r\n]+/g, ' '),
       html: `
         <h2>New Email Received</h2>
-        <p><strong>From:</strong> ${email.from || 'Unknown sender'}</p>
-        <p><strong>To:</strong> ${recipientList}</p>
-        <p><strong>Subject:</strong> ${email.subject || '(No subject)'}</p>
+        <p><strong>From:</strong> ${escapeHtml(email.from || 'Unknown sender')}</p>
+        <p><strong>To:</strong> ${escapeHtml(recipientList)}</p>
+        <p><strong>Subject:</strong> ${escapeHtml(email.subject || '(No subject)')}</p>
         <hr />
-        ${
-          email.html ||
-          `<pre>${email.text || 'No content available'}</pre>`
-        }
+        <pre style="white-space: pre-wrap; font-family: inherit">${escapeHtml(plainBody(email))}</pre>
       `,
     });
 

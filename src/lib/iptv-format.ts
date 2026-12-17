@@ -30,3 +30,9 @@ export function isHd(hd: string | number | undefined): boolean {
 export function formatCount(n: number): string {
   return n.toLocaleString();
 }
+
+/** The display title: no language prefix ("EN - ") or suffix ("Pushpa 2 # IN"). */
+export function cleanTitle(name: string | undefined): string {
+  const { title } = splitTag(name);
+  return title.replace(/\s+#\s*[A-Za-z][A-Za-z ]{0,7}$/, "").trim() || title;
+}

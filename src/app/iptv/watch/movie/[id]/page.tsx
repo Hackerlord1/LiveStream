@@ -1,26 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import { Film, Play, SearchX } from "lucide-react";
+import { useParams, useSearchParams } from "next/navigation";
 import { fetchIptv } from "@/lib/iptv-client";
-import { splitTag } from "@/lib/iptv-format";
-import { EmptyState, IptvPage, RetryButton } from "@/components/iptv/ui";
-import DetailHero, { DetailSkeleton, type DetailItem } from "@/components/iptv/DetailHero";
+import { startWatching } from "@/lib/library";
 import VodPlayer from "@/components/iptv/VodPlayer";
+import Nav from "@/components/cinema/Nav";
+import Footer from "@/components/cinema/Footer";
+import TitleView, { libraryItemFor, MyListToggle, PlayButton, TitleMissing, TitleSkeleton, type TitleData } from "@/components/cinema/TitleView";
 
 export default function MovieDetailPage() {
   const params = useParams();
   const movieId = String(params.id);
+  // ?play=1 (the Play buttons on the Movies & Shows page, Continue Watching) starts it at once
+  const autoplay = useSearchParams().get("play") === "1";
 
-  const [movie, setMovie] = useState<DetailItem | null>(null);
+  const [movie, setMovie] = useState<TitleData | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(autoplay);
 
   useEffect(() => {
     let cancelled = false;
-    fetchIptv<{ movie: DetailItem }>(`/api/vod/${encodeURIComponent(movieId)}`)
+    fetchIptv<{ movie: TitleData }>(`/api/vod/${encodeURIComponent(movieId)}`)
       .then((data) => {
         if (cancelled) return;
         setMovie(data.movie);
@@ -34,43 +36,49 @@ export default function MovieDetailPage() {
     };
   }, [movieId, attempt]);
 
+  const libraryItem = movie && libraryItemFor(movie, "vod", movieId);
+
+  // Playing puts the movie in Continue Watching (the player then keeps its position)
+  useEffect(() => {
+    if (!playing || !libraryItem) return;
+    startWatching({ ...libraryItem, key: `vod:${movieId}`, href: `/iptv/watch/movie/${encodeURIComponent(movieId)}?play=1` });
+    // Once per play: the item's fields don't change while it plays
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing, Boolean(libraryItem), movieId]);
+
   return (
-    <IptvPage title="Movie" icon={<Film className="h-5 w-5" />} backHref="/iptv/vod">
-      {movie ? (
-        <div className="space-y-6">
-          {playing && (
-            <VodPlayer
-              sourcePath={`/api/vod/${encodeURIComponent(movieId)}/source`}
-              resumeId={`vod:${movieId}`}
-              title={splitTag(movie.name).title}
-            />
-          )}
-          <DetailHero item={movie}>
-            {!playing && (
-              <button
-                type="button"
-                onClick={() => {
-                  setPlaying(true);
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white shadow-lg transition-transform hover:scale-105"
-                style={{ backgroundColor: "var(--brand-red)" }}
-              >
-                <Play className="h-5 w-5 fill-current" /> Play movie
-              </button>
-            )}
-          </DetailHero>
-        </div>
-      ) : failed ? (
-        <EmptyState
-          icon={<SearchX className="h-6 w-6" />}
-          title="Movie not found"
-          message="It may have been removed, or the catalogue is still loading."
-          action={<RetryButton onClick={() => setAttempt((a) => a + 1)} />}
-        />
-      ) : (
-        <DetailSkeleton />
-      )}
-    </IptvPage>
+    <>
+      <Nav tab="movies" query="" />
+      <main className="min-h-[100dvh] pb-20">
+        {movie && libraryItem ? (
+          <TitleView
+            item={movie}
+            kind="vod"
+            player={
+              playing && <VodPlayer sourcePath={`/api/vod/${encodeURIComponent(movieId)}/source`} resumeId={`vod:${movieId}`} title={libraryItem.name} />
+            }
+            actions={
+              <>
+                {!playing && (
+                  <PlayButton
+                    label="Play"
+                    onClick={() => {
+                      setPlaying(true);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                  />
+                )}
+                <MyListToggle item={libraryItem} />
+              </>
+            }
+          />
+        ) : failed ? (
+          <TitleMissing kind="vod" onRetry={() => setAttempt((a) => a + 1)} />
+        ) : (
+          <TitleSkeleton />
+        )}
+      </main>
+      <Footer />
+    </>
   );
 }

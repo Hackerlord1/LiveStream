@@ -55,15 +55,6 @@ export {
     sortMatchesByRelevance,
 } from './transformers';
 
-// ========== CHANNELS ==========
-export {
-    fetchAllChannels,
-    searchChannels,
-    getChannelCategories,
-    getChannelCountries,
-    getChannelLanguages,
-} from './channels';
-
 // ========== MATCHES ==========
 export {
     fetchAllMatches,
@@ -81,12 +72,3 @@ export {
     groupMatchesBySport,
     groupMatchesByDate,
 } from './matches';
-
-// ========== STREAMING ==========
-export {
-    getEmbedUrl,
-    getIframeEmbedUrl,
-    isProperlyFormatted,
-    getSafeEmbedUrl,
-    testStreamUrl,
-} from './streaming';

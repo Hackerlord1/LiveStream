@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 
+import { escapeHtml } from '@/lib/escape-html';
+
 const CONTACT_TO_EMAIL = process.env.CONTACT_TO_EMAIL || 'hemankipkoechchir@gmail.com';
 
 const MAX_LENGTHS = { name: 100, email: 200, subject: 200, message: 5000 } as const;
@@ -12,8 +14,19 @@ const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX = 3;
 const recentSubmissions = new Map<string, number[]>();
 
+// Forget IPs whose last message is older than the window, so the map can't grow forever
+let lastPrunedAt = 0;
+function pruneOldSubmissions(now: number) {
+    if (now - lastPrunedAt < RATE_LIMIT_WINDOW_MS) return;
+    lastPrunedAt = now;
+    for (const [ip, timestamps] of recentSubmissions) {
+        if (now - timestamps[timestamps.length - 1] >= RATE_LIMIT_WINDOW_MS) recentSubmissions.delete(ip);
+    }
+}
+
 function isRateLimited(ip: string): boolean {
     const now = Date.now();
+    pruneOldSubmissions(now);
     const timestamps = (recentSubmissions.get(ip) ?? []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
     if (timestamps.length >= RATE_LIMIT_MAX) {
         recentSubmissions.set(ip, timestamps);
@@ -22,15 +35,6 @@ function isRateLimited(ip: string): boolean {
     timestamps.push(now);
     recentSubmissions.set(ip, timestamps);
     return false;
-}
-
-function escapeHtml(text: string): string {
-    return text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
 }
 
 export async function POST(req: NextRequest) {
