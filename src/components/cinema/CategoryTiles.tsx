@@ -72,7 +72,8 @@ const FAN = [
 
 /** The category's posters fanned out, front one best; the icon when it has none. */
 function PosterFan({ tile, Icon }: { tile: CategoryTile; Icon: LucideIcon }) {
-  const posters = tile.posters ?? [];
+  // Each picture once (older servers could send the same poster twice)
+  const posters = [...new Set(tile.posters ?? [])];
   if (posters.length === 0) {
     return <Icon className="h-10 w-10 text-white/90 drop-shadow transition-transform duration-300 group-hover:scale-110" strokeWidth={1.6} />;
   }

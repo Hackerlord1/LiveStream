@@ -83,15 +83,19 @@ const TILE_POSTERS = 3;
 // Posters are picked from a category's newest titles, so the stack stays current
 const TILE_POSTER_POOL = 150;
 
-/** The best-rated posters among a category's newest titles. */
+// A poster URL that names an image file. Some provider entries stop at the folder
+// ("https://image.tmdb.org/t/p/w600_and_h900_bestv2"), which never loads.
+const isPosterUrl = (url) => /^https?:\/\/[^/]+\/.*[^/]\.[a-z0-9]{2,5}([?#].*)?$/i.test(String(url || ""));
+
+/** The best-rated posters among a category's newest titles, each picture once. */
 function tilePosters(items) {
-  return items
-    .filter((item) => item.screenshot_uri)
+  const urls = items
+    .filter((item) => isPosterUrl(item.screenshot_uri))
     .sort(newestFirst)
     .slice(0, TILE_POSTER_POOL)
     .sort((a, b) => rating(b) - rating(a))
-    .slice(0, TILE_POSTERS)
     .map((item) => item.screenshot_uri);
+  return [...new Set(urls)].slice(0, TILE_POSTERS);
 }
 
 function tiles() {
