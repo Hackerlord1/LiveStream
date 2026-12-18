@@ -8,9 +8,12 @@ const { listFields } = require("./fields");
 
 const ROW_SIZE = 24;
 const HERO_SLIDES = 6;
-// Movie details (description, backdrop) for the hero come from the portal: don't let a
-// slow portal hold up the page
-const HERO_DETAILS_TIMEOUT_MS = 5000;
+// The hero only shows movies with a wide scene image (backdrop). Those come with a movie's
+// details from the portal, so candidates are checked a few at a time until there are enough,
+// within a time limit so a slow portal can't hold up the page
+const HERO_CANDIDATES = 40;
+const HERO_BATCH = 8;
+const HERO_DETAILS_TIMEOUT_MS = 10000;
 // Rebuilt this often, or as soon as a catalogue is reloaded
 const BROWSE_TTL_MS = 10 * 60 * 1000;
 // Only titles added recently compete for the Top 10 and the hero
@@ -112,17 +115,37 @@ function tiles() {
 
 const withTimeout = (promise, ms) => Promise.race([promise, new Promise((resolve) => setTimeout(resolve, ms))]);
 
-async function heroSlides(movies, shows) {
-  // Mostly movies, with a couple of shows; series already carry their description
-  const picks = [...movies.slice(0, HERO_SLIDES - 2), ...shows.slice(0, 2)];
-  await withTimeout(Promise.all(picks.filter((p) => p.kind === "vod").map((p) => withVodDetails(p.item))), HERO_DETAILS_TIMEOUT_MS);
-  return picks.map(({ item, kind }) => ({
+const hasBackdrop = (item) => /^https?:\/\//.test(String(item.backdrop || ""));
+
+function heroSlide(item, kind) {
+  return {
     ...card(item, kind),
     description: item.description || "",
     genres_str: item.genres_str || "",
     year: item.year || "",
     backdrop: item.backdrop || "",
-  }));
+  };
+}
+
+async function heroSlides(movies, shows) {
+  const deadline = Date.now() + HERO_DETAILS_TIMEOUT_MS;
+  const candidates = movies.slice(0, HERO_CANDIDATES).map((p) => p.item);
+  const picked = [];
+  for (let i = 0; i < candidates.length && picked.length < HERO_SLIDES; i += HERO_BATCH) {
+    const left = deadline - Date.now();
+    if (left <= 0) break;
+    const batch = candidates.slice(i, i + HERO_BATCH);
+    await withTimeout(Promise.all(batch.map((item) => withVodDetails(item))), left);
+    for (const item of batch) {
+      if (picked.length < HERO_SLIDES && hasBackdrop(item)) picked.push(heroSlide(item, "vod"));
+    }
+  }
+  if (picked.length > 0) return picked;
+
+  // No wide images to be had (portal down or slow): fall back to posters, so the page still
+  // opens on a hero; it's rebuilt with backdrops on the next refresh
+  const fallback = [...movies.slice(0, HERO_SLIDES - 2), ...shows.slice(0, 2)];
+  return fallback.map(({ item, kind }) => heroSlide(item, kind));
 }
 
 let cache = { data: null, builtAt: 0, vodItems: null, seriesItems: null };
