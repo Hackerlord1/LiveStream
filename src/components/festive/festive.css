@@ -1,0 +1,30 @@
+/* Christmas snowfall: small soft flakes drifting down, never in the way of clicks */
+.festive-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+}
+.festive-snow span {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: #fff;
+  /* A faint blue edge keeps flakes visible on the site's white pages too */
+  box-shadow: 0 0 0 1px rgba(140, 170, 205, 0.45), 0 0 6px rgba(255, 255, 255, 0.8);
+  animation-name: festive-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@keyframes festive-fall {
+  0% { transform: translate3d(0, -5vh, 0); }
+  25% { transform: translate3d(14px, 22vh, 0); }
+  50% { transform: translate3d(-10px, 50vh, 0); }
+  75% { transform: translate3d(12px, 78vh, 0); }
+  100% { transform: translate3d(0, 105vh, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .festive-snow { display: none; }
+}

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Bookmark, Clapperboard, Film, Home, Search, Tv, X } from "lucide-react";
+import SantaHat from "@/components/festive/SantaHat";
+import Snowfall from "@/components/festive/Snowfall";
 import { moviesHref, type Tab } from "./types";
 
 const TABS: { tab: Tab; label: string; icon: typeof Home }[] = [
@@ -65,8 +67,12 @@ export default function Nav({ tab, query }: { tab: Tab; query: string }) {
         href="/"
         className={`${searchOpen ? "hidden sm:flex" : "flex"} h-12 items-center text-lg font-extrabold tracking-tight text-[var(--brand-red)]! drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] sm:text-2xl`}
       >
-        BraveStream
+        <span className="relative">
+          <SantaHat />
+          BraveStream
+        </span>
       </Link>
+      <Snowfall />
 
       <nav className={`flex h-12 min-w-0 items-center gap-0.5 rounded-full p-1 ring-1 backdrop-blur-xl transition-colors ${glass}`} aria-label="Movies & Shows">
         {searchOpen ? (

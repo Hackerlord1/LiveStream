@@ -1,5 +1,6 @@
 import { Bebas_Neue } from "next/font/google";
 import "./cinema.css";
+import Ambient from "./Ambient";
 
 // Tall, condensed poster lettering for titles and headings
 const display = Bebas_Neue({ weight: "400", subsets: ["latin"], variable: "--font-display", display: "swap" });
@@ -9,5 +10,10 @@ const display = Bebas_Neue({ weight: "400", subsets: ["latin"], variable: "--fon
  * browse page and the movie / series pages so playing a title doesn't change style.
  */
 export default function CinemaTheme({ children }: { children: React.ReactNode }) {
-  return <div className={`${display.variable} cinema`}>{children}</div>;
+  return (
+    <div className={`${display.variable} cinema`}>
+      <Ambient />
+      {children}
+    </div>
+  );
 }

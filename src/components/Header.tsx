@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { FaBars, FaTimes, FaSearch } from 'react-icons/fa';
 import { GiSoccerBall } from 'react-icons/gi';
+import SantaHat from '@/components/festive/SantaHat';
+import Snowfall from '@/components/festive/Snowfall';
 
 const NAV_LINKS = [
     { href: '/', label: 'Home' },
@@ -71,7 +73,8 @@ export default function Header({ onSearch, searchValue = '' }: {
                         {/* ========== LOGO ========== */}
                         <Link href="/" className="flex items-center gap-2" style={{ color: 'var(--brand-red)' }}>
                             <GiSoccerBall className="w-7 h-7" />
-                            <span className="text-xl sm:text-2xl font-extrabold tracking-tight">
+                            <span className="relative text-xl sm:text-2xl font-extrabold tracking-tight">
+                                <SantaHat />
                                 BraveStream
                             </span>
                         </Link>
@@ -171,6 +174,8 @@ export default function Header({ onSearch, searchValue = '' }: {
                     </div>
                 </div>
             </header>
+
+            <Snowfall />
 
             {/* ========== MOBILE MENU ========== */}
             {isMenuOpen && (
