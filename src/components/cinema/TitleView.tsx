@@ -7,7 +7,13 @@ import { cleanTitle, formatRating, formatYear, isHd } from "@/lib/iptv-format";
 import { toggleMyList, useInMyList, type LibraryItem, type MediaKind } from "@/lib/library";
 import { imageSrc } from "@/lib/image-src";
 import { PosterImage } from "./cards";
-import { moviesHref } from "./types";
+import { moviesHref, titleTier } from "./types";
+
+const TITLE_SIZE = [
+  "text-[clamp(2.8rem,7vw,6rem)]",
+  "text-[clamp(2.4rem,5.5vw,4.75rem)]",
+  "text-[clamp(2rem,4.2vw,3.5rem)]",
+] as const;
 
 /** A movie or series as its page receives it. */
 export interface TitleData {
@@ -99,7 +105,7 @@ export default function TitleView({
             >
               <ChevronLeft className="h-4 w-4" /> {kind === "vod" ? "Movies" : "TV Shows"}
             </Link>
-            <h1 className="cine-display cine-rise text-[clamp(2.8rem,7vw,6rem)] drop-shadow-[0_6px_30px_rgba(0,0,0,0.6)] [animation-delay:80ms]">
+            <h1 className={`cine-display cine-rise ${TITLE_SIZE[titleTier(title)]} drop-shadow-[0_6px_30px_rgba(0,0,0,0.6)] [animation-delay:80ms]`}>
               {title || "Untitled"}
             </h1>
 

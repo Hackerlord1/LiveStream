@@ -6,7 +6,13 @@ import { Calendar, Check, Info, Play, Plus, Star, Tag } from "lucide-react";
 import { cleanTitle, formatYear } from "@/lib/iptv-format";
 import { toggleMyList, useInMyList } from "@/lib/library";
 import { imageSrc } from "@/lib/image-src";
-import { kindOf, ratingOf, titleHref, toLibraryItem, type BrowseItem } from "./types";
+import { kindOf, ratingOf, titleHref, titleTier, toLibraryItem, type BrowseItem } from "./types";
+
+const HERO_TITLE_SIZE = [
+  "text-[clamp(3.2rem,9vw,7.5rem)]",
+  "text-[clamp(2.8rem,7vw,5.75rem)]",
+  "text-[clamp(2.3rem,5.2vw,4.25rem)]",
+] as const;
 
 const SLIDE_MS = 9000;
 
@@ -27,7 +33,8 @@ export default function Hero({ slides }: { slides: BrowseItem[] }) {
 
   return (
     <section
-      className="relative h-[86svh] max-h-[1000px] min-h-[560px] w-full overflow-hidden sm:h-[92vh]"
+      // At least a screenful, and taller when the text needs it (a long title on a short screen)
+      className="relative flex min-h-[max(560px,86svh)] sm:min-h-[max(560px,min(92vh,1000px))] w-full flex-col overflow-hidden"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-roledescription="carousel"
@@ -98,12 +105,12 @@ function Slide({ item }: { item: BrowseItem }) {
       <div className="absolute inset-0 bg-gradient-to-t from-[var(--cine-bg)] via-transparent to-black/50" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[var(--cine-bg)] to-transparent" />
 
-      <div className="relative z-10 flex h-full max-w-3xl flex-col justify-end px-4 pb-36 sm:px-10 sm:pb-40 lg:px-14">
+      <div className="relative z-10 flex max-w-3xl flex-1 flex-col justify-end px-4 pb-36 pt-24 sm:px-10 sm:pb-40 lg:px-14">
         <p className="cine-rise mb-3 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.3em] text-[var(--cine-gold)]!">
           <span className="h-px w-8 bg-[var(--cine-gold)]" />
           {kind === "vod" ? "Featured film" : "Featured series"}
         </p>
-        <h1 className="cine-display cine-rise text-[clamp(3.2rem,9vw,7.5rem)] text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.6)] [animation-delay:80ms]">
+        <h1 className={`cine-display cine-rise line-clamp-3 ${HERO_TITLE_SIZE[titleTier(title)]} text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.6)] [animation-delay:80ms]`}>
           {title}
         </h1>
 
@@ -128,7 +135,7 @@ function Slide({ item }: { item: BrowseItem }) {
         </div>
 
         {item.description && (
-          <p className="cine-rise mt-5 line-clamp-3 max-w-2xl text-base leading-relaxed text-white/80! [animation-delay:240ms] sm:text-lg">
+          <p className="cine-rise mt-5 line-clamp-2 max-w-2xl sm:line-clamp-3 text-base leading-relaxed text-white/80! [animation-delay:240ms] sm:text-lg">
             {item.description}
           </p>
         )}
@@ -168,9 +175,9 @@ function Slide({ item }: { item: BrowseItem }) {
 
 export function HeroSkeleton() {
   return (
-    <div className="relative h-[86svh] max-h-[1000px] min-h-[560px] sm:h-[92vh]" aria-hidden>
+    <div className="relative flex min-h-[max(560px,86svh)] sm:min-h-[max(560px,min(92vh,1000px))] flex-col" aria-hidden>
       <div className="absolute inset-0 bg-gradient-to-b from-[var(--cine-surface)] to-[var(--cine-bg)]" />
-      <div className="relative flex h-full max-w-3xl flex-col justify-end gap-4 px-4 pb-40 sm:px-10 lg:px-14">
+      <div className="relative flex max-w-3xl flex-1 flex-col justify-end gap-4 px-4 pb-40 sm:px-10 lg:px-14">
         <div className="cine-skeleton h-4 w-40 rounded" />
         <div className="cine-skeleton h-20 w-4/5 rounded-lg" />
         <div className="cine-skeleton h-5 w-1/2 rounded" />

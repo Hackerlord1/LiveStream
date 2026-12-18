@@ -60,15 +60,12 @@ export default function Nav({ tab, query }: { tab: Tab; query: string }) {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 flex items-start justify-between gap-3 px-3 pt-3 sm:px-8 sm:pt-5 lg:px-12">
+      {/* Same wordmark as the site's main header, as plain text. On phones it makes room for the open search box */}
       <Link
         href="/"
-        aria-label="BraveStream home"
-        className={`flex h-12 items-center gap-2 rounded-full px-4 text-[var(--cine-text)]! ring-1 backdrop-blur-xl transition-colors ${glass}`}
+        className={`${searchOpen ? "hidden sm:flex" : "flex"} h-12 items-center text-lg font-extrabold tracking-tight text-[var(--brand-red)]! drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] sm:text-2xl`}
       >
-        <Film className="h-5 w-5 text-[var(--cine-gold)]" />
-        <span className="cine-display hidden pt-0.5 text-2xl sm:inline">
-          Brave<span className="text-[var(--cine-gold)]">Stream</span>
-        </span>
+        BraveStream
       </Link>
 
       <nav className={`flex h-12 min-w-0 items-center gap-0.5 rounded-full p-1 ring-1 backdrop-blur-xl transition-colors ${glass}`} aria-label="Movies & Shows">

@@ -78,3 +78,15 @@ export function moviesHref({ tab = "home", cat, q }: { tab?: Tab; cat?: string |
   const qs = params.toString();
   return `/iptv/movies${qs ? `?${qs}` : ""}`;
 }
+
+/**
+ * Poster-lettering size for a big title: long names get smaller type, so a title like
+ * "The Only Living Pickpocket in New York" doesn't grow so tall it pushes the hero's text
+ * up under the menu. Tiers: 0 short, 1 medium, 2 long.
+ */
+export function titleTier(title: string): 0 | 1 | 2 {
+  const length = title.trim().length;
+  if (length <= 16) return 0;
+  if (length <= 30) return 1;
+  return 2;
+}
